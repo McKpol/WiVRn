@@ -282,6 +282,32 @@ XrSystemBoundaryVisibilityPropertiesMETA xr::system::boundary_visibility_propert
 	return boundary_prop;
 }
 
+XrSystemSimultaneousHandsAndControllersPropertiesMETA xr::system::simultaneous_hands_and_controllers_properties() const
+{
+	if (!id)
+		throw std::invalid_argument("this");
+
+	XrSystemSimultaneousHandsAndControllersPropertiesMETA properties{
+	        .type = XR_TYPE_SYSTEM_SIMULTANEOUS_HANDS_AND_CONTROLLERS_PROPERTIES_META,
+	};
+
+	XrSystemProperties prop{
+	        .type = XR_TYPE_SYSTEM_PROPERTIES,
+	        .next = &properties,
+	};
+	CHECK_XR(xrGetSystemProperties(*inst, id, &prop));
+
+	return properties;
+}
+
+bool xr::system::simultaneous_hands_and_controllers_supported() const
+{
+	if (!inst || !inst->has_extension(XR_META_SIMULTANEOUS_HANDS_AND_CONTROLLERS_EXTENSION_NAME))
+		return false;
+
+	return simultaneous_hands_and_controllers_properties().supportsSimultaneousHandsAndControllers;
+}
+
 xr::passthrough_type xr::system::passthrough_supported() const
 {
 	if (utils::contains(environment_blend_modes(XR_VIEW_CONFIGURATION_TYPE_PRIMARY_STEREO), XR_ENVIRONMENT_BLEND_MODE_ALPHA_BLEND))
@@ -334,6 +360,11 @@ xr::body_tracker_type xr::system::body_tracker_supported() const
 bool xr::system::hand_tracking_supported() const
 {
 	return hand_tracking_supported_;
+}
+
+bool xr::system::hand_interaction_supported() const
+{
+	return inst and inst->has_extension(XR_EXT_HAND_INTERACTION_EXTENSION_NAME);
 }
 
 bool xr::system::hand_mesh_fb_supported() const

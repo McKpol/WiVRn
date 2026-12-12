@@ -63,6 +63,21 @@ xr::session::session(xr::instance & inst, xr::system & sys, vk::raii::Instance &
 
 	if (inst.has_extension(XR_META_BOUNDARY_VISIBILITY_EXTENSION_NAME) and sys.boundary_visibility_properties().supportsBoundaryVisibility)
 		xrRequestBoundaryVisibilityMETA = inst.get_proc<PFN_xrRequestBoundaryVisibilityMETA>("xrRequestBoundaryVisibilityMETA");
+
+	if (inst.has_extension(XR_META_DETACHED_CONTROLLERS_EXTENSION_NAME) and
+	    inst.has_extension(XR_META_SIMULTANEOUS_HANDS_AND_CONTROLLERS_EXTENSION_NAME))
+	{
+		simultaneous_hands_and_controllers_supported_ = sys.simultaneous_hands_and_controllers_supported();
+		if (simultaneous_hands_and_controllers_supported_)
+		{
+			xrResumeSimultaneousHandsAndControllersTrackingMETA =
+			        inst.get_proc<PFN_xrResumeSimultaneousHandsAndControllersTrackingMETA>(
+			                "xrResumeSimultaneousHandsAndControllersTrackingMETA");
+			xrPauseSimultaneousHandsAndControllersTrackingMETA =
+			        inst.get_proc<PFN_xrPauseSimultaneousHandsAndControllersTrackingMETA>(
+			                "xrPauseSimultaneousHandsAndControllersTrackingMETA");
+		}
+	}
 }
 
 std::vector<XrReferenceSpaceType> xr::session::get_reference_spaces() const
@@ -171,7 +186,7 @@ void xr::session::end_frame(XrTime display_time, const std::vector<XrComposition
 	update_boundary_visibility();
 }
 
-void xr::session::begin_session(XrViewConfigurationType view_config)
+void xr::session::begin_session(XrViewConfigurationType view_config, bool enable_simultaneous_hands_and_controllers)
 {
 	XrSessionBeginInfo begin_info{
 	        .type = XR_TYPE_SESSION_BEGIN_INFO,
@@ -179,11 +194,29 @@ void xr::session::begin_session(XrViewConfigurationType view_config)
 	};
 
 	CHECK_XR(xrBeginSession(id, &begin_info));
+
+	if (enable_simultaneous_hands_and_controllers and xrResumeSimultaneousHandsAndControllersTrackingMETA)
+	{
+		XrSimultaneousHandsAndControllersTrackingResumeInfoMETA resume_info{
+		        .type = XR_TYPE_SIMULTANEOUS_HANDS_AND_CONTROLLERS_TRACKING_RESUME_INFO_META,
+		};
+		CHECK_XR(xrResumeSimultaneousHandsAndControllersTrackingMETA(id, &resume_info));
+		simultaneous_hands_and_controllers_enabled_ = true;
+	}
 }
 
 void xr::session::end_session()
 {
+	if (simultaneous_hands_and_controllers_enabled_ and xrPauseSimultaneousHandsAndControllersTrackingMETA)
+	{
+		XrSimultaneousHandsAndControllersTrackingPauseInfoMETA pause_info{
+		        .type = XR_TYPE_SIMULTANEOUS_HANDS_AND_CONTROLLERS_TRACKING_PAUSE_INFO_META,
+		};
+		CHECK_XR(xrPauseSimultaneousHandsAndControllersTrackingMETA(id, &pause_info));
+	}
+
 	CHECK_XR(xrEndSession(id));
+	simultaneous_hands_and_controllers_enabled_ = false;
 }
 
 XrViewStateFlags xr::session::locate_views(XrViewConfigurationType view_config_type,

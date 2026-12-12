@@ -42,6 +42,10 @@ enum class spaces
 	pinch_right,
 	poke_left,
 	poke_right,
+	detached_grip_left,
+	detached_grip_right,
+	detached_aim_left,
+	detached_aim_right,
 
 	count
 };

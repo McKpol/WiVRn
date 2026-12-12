@@ -174,6 +174,10 @@ bool configuration::check_feature(feature f) const
 				if (not system.hand_tracking_supported())
 					return false;
 				break;
+			case feature::hand_interaction:
+				if (not system.hand_interaction_supported())
+					return false;
+				break;
 			case feature::eye_gaze:
 				if (not application::get_eye_gaze_supported())
 					return false;
@@ -222,6 +226,7 @@ configuration::configuration(xr::system & system, xr::session & session)
 {
 	passthrough_enabled = system.passthrough_supported() == xr::passthrough_type::color;
 	features[feature::hand_tracking] = system.hand_tracking_supported();
+	features[feature::hand_interaction] = system.hand_interaction_supported();
 
 	const auto & rates = session.get_refresh_rates();
 	preferred_refresh_rate = rates.empty() ? 0 : rates[0];

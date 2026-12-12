@@ -651,6 +651,9 @@ bool settings_tracking(const settings_context & ctx)
 	if (ctx.system.hand_tracking_supported())
 		feature_toggle("##hand", _C("setting name", "Hand tracking"), _("Track your hands for input when controllers are down."), feature::hand_tracking);
 
+	if (ctx.system.hand_interaction_supported())
+		feature_toggle("##hand_interaction", _C("setting name", "Hand tracking interaction"), _("Expose hand pinch and poke interactions to games."), feature::hand_interaction);
+
 	if (application::get_eye_gaze_supported())
 		feature_toggle("##eye", _C("setting name", "Eye tracking"), _("Used by foveated encoding to focus quality where you look."), feature::eye_gaze);
 

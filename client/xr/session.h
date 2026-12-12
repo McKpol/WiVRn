@@ -49,6 +49,10 @@ class session : public utils::handle<XrSession, xrDestroySession>
 	PFN_xrPerfSettingsSetPerformanceLevelEXT xrPerfSettingsSetPerformanceLevelEXT = nullptr;
 
 	PFN_xrRequestBoundaryVisibilityMETA xrRequestBoundaryVisibilityMETA = nullptr;
+	PFN_xrResumeSimultaneousHandsAndControllersTrackingMETA xrResumeSimultaneousHandsAndControllersTrackingMETA = nullptr;
+	PFN_xrPauseSimultaneousHandsAndControllersTrackingMETA xrPauseSimultaneousHandsAndControllersTrackingMETA = nullptr;
+	bool simultaneous_hands_and_controllers_supported_ = false;
+	bool simultaneous_hands_and_controllers_enabled_ = false;
 	XrBoundaryVisibilityMETA runtime_boundary_visibility = XR_BOUNDARY_VISIBILITY_NOT_SUPPRESSED_META;
 	bool passthrough_boundary_enabled = true;
 	bool boundary_request_failed = false;
@@ -70,8 +74,12 @@ public:
 	void begin_frame();
 	void end_frame(XrTime display_time, const std::vector<XrCompositionLayerBaseHeader *> & layers, XrEnvironmentBlendMode blend_mode = XR_ENVIRONMENT_BLEND_MODE_OPAQUE);
 
-	void begin_session(XrViewConfigurationType view_config);
+	void begin_session(XrViewConfigurationType view_config, bool enable_simultaneous_hands_and_controllers);
 	void end_session();
+	bool simultaneous_hands_and_controllers_enabled() const
+	{
+		return simultaneous_hands_and_controllers_enabled_;
+	}
 
 	std::pair<XrViewStateFlags, std::vector<XrView>> locate_views(XrViewConfigurationType view_config_type,
 	                                                              XrTime display_time,

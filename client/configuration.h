@@ -45,6 +45,7 @@ enum class feature
 {
 	microphone,
 	hand_tracking,
+	hand_interaction,
 	eye_gaze,
 	face_tracking,
 	body_tracking,

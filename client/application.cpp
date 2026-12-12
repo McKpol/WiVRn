@@ -1164,6 +1164,26 @@ void application::initialize_actions()
 {
 	spdlog::debug("Initializing actions");
 
+	if (xr_instance.has_extension(XR_META_DETACHED_CONTROLLERS_EXTENSION_NAME))
+	{
+		for (auto & profile: interaction_profiles)
+		{
+			if (profile.profile_name == "/interaction_profiles/oculus/touch_controller" or
+			    profile.profile_name == "/interaction_profiles/facebook/touch_controller_pro" or
+			    profile.profile_name == "/interaction_profiles/meta/touch_pro_controller" or
+			    profile.profile_name == "/interaction_profiles/meta/touch_controller_plus" or
+			    profile.profile_name == "/interaction_profiles/meta/touch_plus_controller")
+			{
+				profile.input_sources.insert(profile.input_sources.end(), {
+				                                                    "/user/detached_controller_meta/left/input/grip/pose",
+				                                                    "/user/detached_controller_meta/left/input/aim/pose",
+				                                                    "/user/detached_controller_meta/right/input/grip/pose",
+				                                                    "/user/detached_controller_meta/right/input/aim/pose",
+				                                            });
+			}
+		}
+	}
+
 	// Build an action set with all possible input sources
 	std::vector<XrActionSet> action_sets;
 	xr_actionset = xr::actionset(xr_instance, "all_actions", "All actions");
@@ -1179,6 +1199,10 @@ void application::initialize_actions()
 	{
 		profile.available = std::ranges::all_of(profile.required_extensions, [&](auto & ext) { return xr_instance.has_extension(ext); }) and
 		                    profile.min_version <= api_version;
+
+		if (profile.profile_name == "/interaction_profiles/ext/hand_interaction_ext" and
+		    not config->check_feature(feature::hand_interaction))
+			profile.available = false;
 
 		if (profile.profile_name.ends_with("khr/simple_controller") and not get_hmd_traits().bind_simple_controller)
 			profile.available = false;
@@ -1212,7 +1236,8 @@ void application::initialize_actions()
 		}
 
 		// Patch profile to add pinch_ext/pose and poke_ext/pose
-		if (xr_instance.has_extension(XR_EXT_HAND_INTERACTION_EXTENSION_NAME)             //
+		if (config->check_feature(feature::hand_interaction)                              //
+		    and xr_instance.has_extension(XR_EXT_HAND_INTERACTION_EXTENSION_NAME)         //
 		    and utils::contains(profile.input_sources, "/user/hand/left/input/grip/pose") //
 		    and not utils::contains(profile.input_sources, "/user/hand/left/input/pinch_ext/pose"))
 		{
@@ -1279,6 +1304,14 @@ void application::initialize_actions()
 			spaces[size_t(xr::spaces::pinch_right)] = xr_session.create_action_space(a);
 		else if (name == "/user/hand/right/input/poke_ext/pose")
 			spaces[size_t(xr::spaces::poke_right)] = xr_session.create_action_space(a);
+		else if (name == "/user/detached_controller_meta/left/input/grip/pose")
+			spaces[size_t(xr::spaces::detached_grip_left)] = xr_session.create_action_space(a);
+		else if (name == "/user/detached_controller_meta/right/input/grip/pose")
+			spaces[size_t(xr::spaces::detached_grip_right)] = xr_session.create_action_space(a);
+		else if (name == "/user/detached_controller_meta/left/input/aim/pose")
+			spaces[size_t(xr::spaces::detached_aim_left)] = xr_session.create_action_space(a);
+		else if (name == "/user/detached_controller_meta/right/input/aim/pose")
+			spaces[size_t(xr::spaces::detached_aim_right)] = xr_session.create_action_space(a);
 		else if (name == "/user/eyes_ext/input/gaze_ext/pose")
 			spaces[size_t(xr::spaces::eye_gaze)] = xr_session.create_action_space(a);
 		else if (name.contains("/input/entity_htc/pose"))
@@ -1411,6 +1444,8 @@ void application::initialize()
 	        XR_META_FOVEATION_EYE_TRACKED_EXTENSION_NAME,
 	        XR_META_LOCAL_DIMMING_EXTENSION_NAME,
 	        XR_META_BOUNDARY_VISIBILITY_EXTENSION_NAME,
+	        XR_META_DETACHED_CONTROLLERS_EXTENSION_NAME,
+	        XR_META_SIMULTANEOUS_HANDS_AND_CONTROLLERS_EXTENSION_NAME,
 	        XR_META_VULKAN_SWAPCHAIN_CREATE_INFO_EXTENSION_NAME,
 	};
 
@@ -2134,7 +2169,9 @@ void application::session_state_changed(XrSessionState new_state, XrTime timesta
 	switch (new_state)
 	{
 		case XR_SESSION_STATE_READY:
-			xr_session.begin_session(app_info.viewconfig);
+			xr_session.begin_session(
+			        app_info.viewconfig,
+			        config and config->check_feature(feature::hand_tracking) and not config->check_feature(feature::body_tracking));
 			session_running = true;
 			break;
 

@@ -30,6 +30,7 @@
 #include <magic_enum_containers.hpp>
 #include <ranges>
 #include <spdlog/spdlog.h>
+#include <string_view>
 #include <thread>
 
 namespace
@@ -271,6 +272,45 @@ static xr::spaces device_to_space(device_id id)
 	}
 }
 
+static xr::spaces detached_controller_space(device_id id)
+{
+	switch (id)
+	{
+		case device_id::LEFT_GRIP:
+			return xr::spaces::detached_grip_left;
+		case device_id::LEFT_AIM:
+			return xr::spaces::detached_aim_left;
+		case device_id::RIGHT_GRIP:
+			return xr::spaces::detached_grip_right;
+		case device_id::RIGHT_AIM:
+			return xr::spaces::detached_aim_right;
+		default:
+			return xr::spaces::count;
+	}
+}
+
+static interaction_profile controller_interaction_profile()
+{
+	const std::string_view profile = application::get_hmd_traits().controller_profile;
+	if (profile == "oculus-touch-v2" or profile == "oculus-touch-v3")
+		return interaction_profile::oculus_touch_controller;
+	if (profile == "meta-quest-touch-pro")
+		return interaction_profile::meta_touch_pro_controller;
+	if (profile == "meta-quest-touch-plus")
+		return interaction_profile::meta_touch_plus_controller;
+	if (profile == "pico-neo3")
+		return interaction_profile::bytedance_pico_neo3_controller;
+	if (profile == "pico-4" or profile == "pico-4u")
+		return interaction_profile::bytedance_pico4_controller;
+	if (profile == "yvr-touch-v2")
+		return interaction_profile::yvr_touch_controller_yvr;
+	if (profile == "htc-vive-focus-3")
+		return interaction_profile::htc_vive_focus3_controller;
+	if (profile == "samsung-galaxyxr")
+		return interaction_profile::samsung_odyssey_controller;
+	return interaction_profile::khr_simple_controller;
+}
+
 void scenes::stream::tracking()
 {
 #ifdef __ANDROID__
@@ -293,7 +333,7 @@ void scenes::stream::tracking()
 		        device_id::RIGHT_GRIP,
 		        device_id::RIGHT_PALM,
 		};
-		if (instance.has_extension(XR_EXT_HAND_INTERACTION_EXTENSION_NAME))
+		if (instance.has_extension(XR_EXT_HAND_INTERACTION_EXTENSION_NAME) and config.check_feature(feature::hand_interaction))
 		{
 			spdlog::info("Adding hand_interaction poses to device list");
 			ids.insert(ids.end(), {device_id::LEFT_PINCH_POSE, device_id::LEFT_POKE, device_id::RIGHT_PINCH_POSE, device_id::RIGHT_POKE});
@@ -334,7 +374,6 @@ void scenes::stream::tracking()
 		        locate_space(device_id::EYE_GAZE, spaces[device_id::EYE_GAZE], world_space, time),
 		        locate_space(device_id::EYE_GAZE, view_space, world_space, time));
 	};
-
 	from_headset::tracking tracking;
 	std::vector<from_headset::hand_tracking> hands;
 	std::vector<std::variant<from_headset::meta_body, from_headset::bd_body, from_headset::htc_body>> body;
@@ -403,7 +442,12 @@ void scenes::stream::tracking()
 						if (std::ranges::contains(pattern, device_id::LEFT_HAND, &to_headset::tracking_control::sample::device))
 						{
 							if (not left_hand)
-								left_hand = session.create_hand_tracker(XR_HAND_LEFT_EXT, data_sources);
+							{
+								if (session.simultaneous_hands_and_controllers_enabled())
+									left_hand = session.create_hand_tracker(XR_HAND_LEFT_EXT);
+								else
+									left_hand = session.create_hand_tracker(XR_HAND_LEFT_EXT, data_sources);
+							}
 						}
 						else
 							left_hand.reset();
@@ -411,7 +455,12 @@ void scenes::stream::tracking()
 						if (std::ranges::contains(pattern, device_id::RIGHT_HAND, &to_headset::tracking_control::sample::device))
 						{
 							if (not right_hand)
-								right_hand = session.create_hand_tracker(XR_HAND_RIGHT_EXT, data_sources);
+							{
+								if (session.simultaneous_hands_and_controllers_enabled())
+									right_hand = session.create_hand_tracker(XR_HAND_RIGHT_EXT);
+								else
+									right_hand = session.create_hand_tracker(XR_HAND_RIGHT_EXT, data_sources);
+							}
 						}
 						else
 							right_hand.reset();
@@ -530,7 +579,26 @@ void scenes::stream::tracking()
 						case wivrn::device_id::RIGHT_PINCH_POSE:
 						case wivrn::device_id::RIGHT_POKE:
 							if (not emulating_gamepad)
+							{
+								const auto detached_space = detached_controller_space(item.device);
+								if (session.simultaneous_hands_and_controllers_enabled() and detached_space != xr::spaces::count)
+								{
+									XrSpace preferred = application::space(detached_space);
+									if (preferred)
+									{
+										auto pose = locate_space(item.device, preferred, height_offset_space, tracking.timestamp);
+										constexpr uint8_t required_flags =
+										        from_headset::pose_flags::orientation_valid |
+										        from_headset::pose_flags::position_valid;
+										if ((pose.flags & required_flags) == required_flags)
+										{
+											tracking.device_poses.push_back(pose);
+											break;
+										}
+									}
+								}
 								locate_spaces.add_space(item.device, spaces[item.device], tracking.timestamp, tracking.device_poses);
+							}
 							break;
 						case wivrn::device_id::EYE_GAZE:
 							if (eye_gaze_enabled)
@@ -689,8 +757,14 @@ void scenes::stream::on_interaction_profile_changed(const XrEventDataInteraction
 		{
 			auto profile = session.get_current_interaction_profile(path[i]);
 			spdlog::info("interaction profile for {}: {}", path[i], profile);
+			if (profile == "/interaction_profiles/ext/hand_interaction_ext")
+			{
+				interaction_profiles[i] = application::get_config().check_feature(feature::hand_interaction)
+				                                  ? interaction_profile::ext_hand_interaction_ext
+				                                  : controller_interaction_profile();
+				continue;
+			}
 			DO_PROFILE(khr, simple_controller)
-			DO_PROFILE(ext, hand_interaction_ext)
 			DO_PROFILE(bytedance, pico_neo3_controller)
 			DO_PROFILE(bytedance, pico4_controller)
 			DO_PROFILE(bytedance, pico4s_controller)
