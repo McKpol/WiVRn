@@ -1,4 +1,4 @@
-# What is this fork does?
+# What this fork does?
 This forks adds support for EyeTrackVR OSC support to use it for Dynamic Foveated Encoding. 
 > [!WARNING]
 > This is AI VIBECODED!
