@@ -5,6 +5,9 @@ This forks adds support for EyeTrackVR OSC support to use it for Dynamic Foveate
 > Use it for your own risk, I dont know much about OpenXR or WiVRn codebase.
 > Or just might straight up not work with your setup!
 
+> [!NOTE]
+> The client haven't changed! Just compile Dashboard with server and connect with stardard v26.11 (eg. from Meta store).
+
 <h1 align="center"> WiVRn </h1>
 
 <div align="center">
