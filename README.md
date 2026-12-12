@@ -7,6 +7,8 @@ This forks adds support for EyeTrackVR OSC support to use it for Dynamic Foveate
 
 > [!NOTE]
 > The client haven't changed! Just compile Dashboard with server and connect with stardard v26.11 (eg. from Meta store).
+Works with: https://github.com/ReinaS-64892/vrchat-dfr-linux/tree/main
+Dynamic foveated rendering for OpenXR
 
 <h1 align="center"> WiVRn </h1>
 
