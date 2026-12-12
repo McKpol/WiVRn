@@ -7,6 +7,9 @@ This forks adds support for Multimodal support for Quest.
 
 > [!NOTE]
 > The server haven't changed! Just compile Client (apk) and connect with standard v26.11 (eg. from Flathub).
+
+> [!CAUTION]
+> I just want to say, be aware that im unknown person in this area. And you shouldn't fully trust running niche repositories. That it is open-source code, doesn't mean it doesn't have viruses! 
 <h1 align="center"> WiVRn </h1>
 
 <div align="center">
