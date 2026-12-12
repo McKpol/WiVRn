@@ -215,6 +215,32 @@ configuration::configuration()
 		if (auto it = json.find("port"); it != json.end())
 			port = *it;
 
+		if (auto it = json.find("osc-eye-gaze-port"); it != json.end())
+		{
+			osc_eye_gaze_port = *it;
+			if (osc_eye_gaze_port < 0 or osc_eye_gaze_port > 65535)
+				throw std::runtime_error("osc-eye-gaze-port must be between 0 and 65535");
+		}
+
+		if (auto it = json.find("osc-eye-gaze-address"); it != json.end())
+			osc_eye_gaze_address = *it;
+
+		if (auto it = json.find("osc-eye-gaze-path"); it != json.end())
+		{
+			osc_eye_gaze_path = *it;
+			static constexpr std::array supported_paths{
+			        "/tracking/eye/CenterPitchYaw",
+			        "/tracking/eye/CenterPitchYawDist",
+			        "/tracking/eye/CenterVec",
+			        "/tracking/eye/CenterVecFull",
+			        "/tracking/eye/LeftRightPitchYaw",
+			        "/tracking/eye/LeftRightVec",
+			};
+			if (not osc_eye_gaze_path.empty() and
+			    not std::ranges::contains(supported_paths, osc_eye_gaze_path))
+				throw std::runtime_error("unsupported osc-eye-gaze-path");
+		}
+
 		if (auto it = json.find("hostname"); it != json.end())
 			hostname = *it;
 

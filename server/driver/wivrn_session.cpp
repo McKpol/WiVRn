@@ -196,10 +196,14 @@ wivrn::wivrn_session::wivrn_session(std::unique_ptr<wivrn_connection> connection
 		}
 	}
 #endif
-	if (get_info().eye_gaze || is_forced_extension("EXT_eye_gaze_interaction"))
+	if (get_info().eye_gaze || is_forced_extension("EXT_eye_gaze_interaction") || conf.osc_eye_gaze_port != 0)
 	{
 		// The tracker space needs to be attached to the head pose once the space overseer is created
-		static_xdevs[static_xdev_count++] = static_roles.eyes = &eye_tracker.emplace(*this);
+		static_xdevs[static_xdev_count++] = static_roles.eyes = &eye_tracker.emplace(
+		        *this,
+		        conf.osc_eye_gaze_port,
+		        conf.osc_eye_gaze_address,
+		        conf.osc_eye_gaze_path);
 	}
 
 	auto face = get_info().face_tracking;
@@ -686,7 +690,13 @@ void wivrn_session::operator()(const from_headset::tracking & tracking)
 
 void wivrn_session::operator()(const from_headset::foveation & packet)
 {
-	compositor.update_foveation(packet);
+	auto foveation = packet;
+	if (eye_tracker)
+	{
+		if (auto angles = eye_tracker->get_osc_foveation_angles())
+			foveation.angles = *angles;
+	}
+	compositor.update_foveation(foveation);
 }
 
 void wivrn_session::operator()(from_headset::derived_pose && derived)
@@ -1009,6 +1019,14 @@ void wivrn_session::operator()(to_monado::disconnect &&)
 void wivrn_session::operator()(to_monado::set_bitrate && data)
 {
 	compositor.set_bitrate(data.bitrate_bps);
+}
+
+void wivrn_session::operator()(to_monado::print_eye_gaze &&)
+{
+	if (eye_tracker)
+		eye_tracker->log_current_osc_gaze();
+	else
+		U_LOG_W("Cannot print OSC eye gaze: no eye tracker is active");
 }
 
 void wivrn_session::operator()(to_headset::stream_tab_change && data)

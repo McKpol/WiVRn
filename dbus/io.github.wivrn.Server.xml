@@ -28,6 +28,7 @@
 	<interface name="io.github.wivrn.Server">
 		<method name="Disconnect"/>
 		<method name="Quit"/>
+		<method name="PrintEyeGaze"/>
 		<method name="RevokeKey">
 			<arg type="s" name="PublicKey"/>
 		</method>

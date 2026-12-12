@@ -181,6 +181,7 @@ public:
 	Q_INVOKABLE void stop_server();
 	Q_INVOKABLE void restart_server();
 	Q_INVOKABLE void open_server_logs();
+	Q_INVOKABLE void print_eye_gaze();
 
 	// Authentication
 	Q_PROPERTY(QString pin READ pin NOTIFY pinChanged)

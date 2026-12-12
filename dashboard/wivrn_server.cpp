@@ -281,6 +281,22 @@ void wivrn_server::open_server_logs()
 	QDesktopServices::openUrl(QUrl::fromLocalFile(path));
 }
 
+void wivrn_server::print_eye_gaze()
+{
+	if (not server_interface)
+	{
+		qWarning() << "Cannot print eye gaze: server D-Bus interface is unavailable";
+		return;
+	}
+
+	auto watcher = new QDBusPendingCallWatcher(server_interface->PrintEyeGaze(), this);
+	connect(watcher, &QDBusPendingCallWatcher::finished, this, [watcher]() {
+		if (watcher->isError())
+			qWarning() << "Failed to request eye-gaze output:" << watcher->error().message();
+		watcher->deleteLater();
+	});
+}
+
 void wivrn_server::refresh_server_properties()
 {
 	if (!server_properties_interface)

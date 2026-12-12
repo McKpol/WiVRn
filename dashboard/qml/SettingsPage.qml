@@ -103,6 +103,71 @@ Kirigami.ScrollablePage {
                 level: 1
                 type: Kirigami.Heading.Type.Primary
             }
+            Kirigami.Heading {
+                text: i18n("OSC eye tracking")
+                level: 2
+                type: Kirigami.Heading.Type.Secondary
+            }
+            RowLayout {
+                Kirigami.FormData.label: i18n("OSC listen address:")
+                Controls.TextField {
+                    id: osc_eye_gaze_address
+                    placeholderText: "0.0.0.0"
+                    validator: RegularExpressionValidator {
+                        regularExpression: /^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$/
+                    }
+                }
+                Kirigami.ContextualHelpButton {
+                    toolTipText: i18n("IPv4 interface to receive OSC on. Use 0.0.0.0 for all interfaces or 127.0.0.1 for local messages only.")
+                }
+            }
+            RowLayout {
+                Kirigami.FormData.label: i18n("OSC listen port:")
+                Controls.SpinBox {
+                    id: osc_eye_gaze_port
+                    from: 0
+                    to: 65535
+                    editable: true
+                }
+                Kirigami.ContextualHelpButton {
+                    toolTipText: i18n("UDP port for VRChat-compatible eye-gaze OSC messages. Set to 0 to disable the OSC listener.")
+                }
+            }
+            RowLayout {
+                Kirigami.FormData.label: i18n("OSC address:")
+                Controls.ComboBox {
+                    id: osc_eye_gaze_path
+                    textRole: "label"
+                    valueRole: "value"
+                    model: [
+                        { label: i18n("Auto-detect supported address"), value: "" },
+                        { label: "/tracking/eye/CenterPitchYaw", value: "/tracking/eye/CenterPitchYaw" },
+                        { label: "/tracking/eye/CenterPitchYawDist", value: "/tracking/eye/CenterPitchYawDist" },
+                        { label: "/tracking/eye/CenterVec", value: "/tracking/eye/CenterVec" },
+                        { label: "/tracking/eye/CenterVecFull", value: "/tracking/eye/CenterVecFull" },
+                        { label: "/tracking/eye/LeftRightPitchYaw", value: "/tracking/eye/LeftRightPitchYaw" },
+                        { label: "/tracking/eye/LeftRightVec", value: "/tracking/eye/LeftRightVec" }
+                    ]
+                }
+                Kirigami.ContextualHelpButton {
+                    toolTipText: i18n("Select the OSC message path sent by the tracker. Auto-detect accepts any supported eye-gaze path.")
+                }
+            }
+            Controls.Label {
+                Layout.fillWidth: true
+                text: i18n("Changes apply when the next headset session starts. If sending from another device, allow the selected UDP port through your firewall.")
+                wrapMode: Text.WordWrap
+                opacity: 0.7
+            }
+            Controls.Button {
+                Layout.fillWidth: true
+                text: i18n("Print current eye gaze to server console")
+                enabled: WivrnServer.headsetConnected
+                onClicked: WivrnServer.print_eye_gaze()
+            }
+            Kirigami.Separator {
+                Kirigami.FormData.isSection: true
+            }
             Controls.CheckBox {
                 id: show_system_checks
                 text: i18n("Check system configuration on start")
@@ -341,6 +406,9 @@ Kirigami.ScrollablePage {
         }
         Settings.lhStickDeadzone = lh_stick_deadzone.value;
         Settings.hidForwarding = hid_forwarding.checked;
+        Settings.oscEyeGazeAddress = osc_eye_gaze_address.text;
+        Settings.oscEyeGazePort = osc_eye_gaze_port.value;
+        Settings.oscEyeGazePath = osc_eye_gaze_path.currentValue;
 
         DashboardSettings.auto_connect_usb = auto_connect_usb.checked;
     }
@@ -353,6 +421,10 @@ Kirigami.ScrollablePage {
         lh_max_extrapolation.value = Settings.lhMaxExtrapolation;
         lh_stick_deadzone.value = Settings.lhStickDeadzone;
         hid_forwarding.checked = Settings.hidForwarding;
+        osc_eye_gaze_address.text = Settings.oscEyeGazeAddress;
+        osc_eye_gaze_port.value = Settings.oscEyeGazePort;
+        const pathIndex = osc_eye_gaze_path.model.findIndex(item => item.value === Settings.oscEyeGazePath);
+        osc_eye_gaze_path.currentIndex = pathIndex >= 0 ? pathIndex : 0;
 
         auto_connect_usb.checked = DashboardSettings.auto_connect_usb;
 

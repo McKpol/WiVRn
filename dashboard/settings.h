@@ -69,6 +69,9 @@ public:
 
 	Q_PROPERTY(bool tcpOnly READ tcpOnly WRITE set_tcpOnly NOTIFY tcpOnlyChanged)
 	Q_PROPERTY(int port READ port WRITE set_port NOTIFY portChanged)
+	Q_PROPERTY(int oscEyeGazePort READ oscEyeGazePort WRITE set_oscEyeGazePort NOTIFY oscEyeGazePortChanged)
+	Q_PROPERTY(QString oscEyeGazeAddress READ oscEyeGazeAddress WRITE set_oscEyeGazeAddress NOTIFY oscEyeGazeAddressChanged)
+	Q_PROPERTY(QString oscEyeGazePath READ oscEyeGazePath WRITE set_oscEyeGazePath NOTIFY oscEyeGazePathChanged)
 	Q_PROPERTY(QString hostname READ hostname WRITE set_hostname NOTIFY hostnameChanged)
 	Q_PROPERTY(QString application READ application WRITE set_application NOTIFY applicationChanged)
 	Q_PROPERTY(QString openvr READ openvr WRITE set_openvr NOTIFY openvrChanged)
@@ -99,6 +102,9 @@ public:
 	SETTER_GETTER_NOTIFY(float, lhStickDeadzone)
 	SETTER_GETTER_NOTIFY(bool, tcpOnly)
 	SETTER_GETTER_NOTIFY(int, port)
+	SETTER_GETTER_NOTIFY(int, oscEyeGazePort)
+	SETTER_GETTER_NOTIFY(QString, oscEyeGazeAddress)
+	SETTER_GETTER_NOTIFY(QString, oscEyeGazePath)
 	SETTER_GETTER_NOTIFY(QString, hostname)
 	SETTER_GETTER_NOTIFY(QString, openvr)
 private:

@@ -632,6 +632,21 @@ gboolean on_handle_disconnect(WivrnServer * skeleton,
 	return G_SOURCE_CONTINUE;
 }
 
+gboolean on_handle_print_eye_gaze(WivrnServer * skeleton,
+                                  GDBusMethodInvocation * invocation,
+                                  gpointer user_data)
+{
+	if (not wivrn_server_get_headset_connected(skeleton))
+	{
+		g_dbus_method_invocation_return_dbus_error(invocation, "io.github.wivrn.Server.NoHeadset", "No headset is connected");
+		return G_SOURCE_CONTINUE;
+	}
+
+	wivrn_ipc_socket_main_loop->send(to_monado::print_eye_gaze{});
+	g_dbus_method_invocation_return_value(invocation, nullptr);
+	return G_SOURCE_CONTINUE;
+}
+
 gboolean on_handle_quit(WivrnServer * skeleton, GDBusMethodInvocation * invocation, gpointer user_data)
 {
 	quitting_main_loop = true;
@@ -844,6 +859,11 @@ void on_name_acquired(GDBusConnection * connection, const gchar * name, gpointer
 	g_signal_connect(dbus_server,
 	                 "handle-disconnect",
 	                 G_CALLBACK(on_handle_disconnect),
+	                 NULL);
+
+	g_signal_connect(dbus_server,
+	                 "handle-print-eye-gaze",
+	                 G_CALLBACK(on_handle_print_eye_gaze),
 	                 NULL);
 
 	g_signal_connect(dbus_server,

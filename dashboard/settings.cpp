@@ -126,6 +126,9 @@ void Settings::emitAllChanged()
 	lhStickDeadzoneChanged();
 	hidForwardingChanged();
 	portChanged();
+	oscEyeGazePortChanged();
+	oscEyeGazeAddressChanged();
+	oscEyeGazePathChanged();
 	hostnameChanged();
 }
 
@@ -500,6 +503,55 @@ void Settings::set_port(const int & value)
 		portChanged();
 }
 
+int Settings::oscEyeGazePort() const
+{
+	auto it = m_jsonSettings.find("osc-eye-gaze-port");
+	if (it != m_jsonSettings.end() and it->is_number_integer())
+		return *it;
+	return wivrn::default_osc_eye_gaze_port;
+}
+
+void Settings::set_oscEyeGazePort(const int & value)
+{
+	auto old = oscEyeGazePort();
+	m_jsonSettings["osc-eye-gaze-port"] = value;
+	if (old != value)
+		oscEyeGazePortChanged();
+}
+
+QString Settings::oscEyeGazeAddress() const
+{
+	if (auto it = m_jsonSettings.find("osc-eye-gaze-address"); it != m_jsonSettings.end() and it->is_string())
+		return QString::fromStdString(*it);
+	return "0.0.0.0";
+}
+
+void Settings::set_oscEyeGazeAddress(const QString & value)
+{
+	auto old = oscEyeGazeAddress();
+	m_jsonSettings["osc-eye-gaze-address"] = value.toStdString();
+	if (old != value)
+		oscEyeGazeAddressChanged();
+}
+
+QString Settings::oscEyeGazePath() const
+{
+	if (auto it = m_jsonSettings.find("osc-eye-gaze-path"); it != m_jsonSettings.end() and it->is_string())
+		return QString::fromStdString(*it);
+	return "";
+}
+
+void Settings::set_oscEyeGazePath(const QString & value)
+{
+	auto old = oscEyeGazePath();
+	if (value.isEmpty())
+		m_jsonSettings.erase("osc-eye-gaze-path");
+	else
+		m_jsonSettings["osc-eye-gaze-path"] = value.toStdString();
+	if (old != value)
+		oscEyeGazePathChanged();
+}
+
 QString Settings::hostname() const
 {
 	if (auto it = m_jsonSettings.find("hostname"); it != m_jsonSettings.end() and it->is_string())
@@ -595,6 +647,9 @@ void Settings::restore_defaults()
 	m_jsonSettings.erase("tcp-only");
 	m_jsonSettings.erase("application");
 	m_jsonSettings.erase("port");
+	m_jsonSettings.erase("osc-eye-gaze-port");
+	m_jsonSettings.erase("osc-eye-gaze-address");
+	m_jsonSettings.erase("osc-eye-gaze-path");
 	m_jsonSettings.erase("hostname");
 	emitAllChanged();
 }

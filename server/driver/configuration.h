@@ -62,6 +62,9 @@ struct configuration
 	bool hid_forwarding = false;
 	bool tcp_only = false;
 	int port = wivrn::default_port;
+	int osc_eye_gaze_port = wivrn::default_osc_eye_gaze_port;
+	std::string osc_eye_gaze_address = "0.0.0.0";
+	std::string osc_eye_gaze_path;
 	std::string hostname = wivrn::hostname();
 	service_publication publication = service_publication::avahi;
 

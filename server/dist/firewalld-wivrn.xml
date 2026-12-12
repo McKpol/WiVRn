@@ -4,4 +4,5 @@
   <description>WiVRn server streams virtual reality applications over the network.</description>
   <port protocol="tcp" port="9757"/>
   <port protocol="udp" port="9757"/>
+  <port protocol="udp" port="9000"/>
 </service>

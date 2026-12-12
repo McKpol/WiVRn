@@ -25,6 +25,10 @@ Kirigami.ScrollablePage {
             details: i18n("If you have a firewall, make sure that port 5353/UDP is open.")
         }
         TroubleshootCard {
+            title: i18n("OSC eye tracking is not received")
+            details: i18n("If sending OSC from another device, make sure the configured eye-gaze UDP port (9000 by default) is open in your firewall.")
+        }
+        TroubleshootCard {
             title: i18n("Connecting remains stuck on \"Connection to ...\"")
             details: i18n("If you have a firewall, make sure that port 9757 is open both for TCP and UDP.")
         }

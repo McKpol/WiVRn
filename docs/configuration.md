@@ -178,6 +178,34 @@ Default value: `9757`
 
 Change the TCP/UDP port used for the connection.
 
+## `osc-eye-gaze-port`
+Default value: `9000`
+
+Listen for VRChat-compatible OSC eye-gaze messages on this UDP port. The listener binds to the configured `osc-eye-gaze-address`. Set to `0` to disable OSC eye tracking. Changes apply when the next headset session starts. If sending from another device, allow this UDP port through your firewall.
+
+## `osc-eye-gaze-address`
+Default value: `0.0.0.0`
+
+IPv4 address of the interface on which the OSC eye-gaze listener binds. Use `0.0.0.0` to accept messages on all interfaces or `127.0.0.1` to accept local messages only.
+
+## `osc-eye-gaze-path`
+Default value: unset (auto-detect)
+
+Optionally accept only one OSC eye-gaze path. Supported values are `/tracking/eye/CenterPitchYaw`, `/tracking/eye/CenterPitchYawDist`, `/tracking/eye/CenterVec`, `/tracking/eye/CenterVecFull`, `/tracking/eye/LeftRightPitchYaw` and `/tracking/eye/LeftRightVec`.
+
+Supported OSC addresses are `/tracking/eye/CenterPitchYaw`, `/tracking/eye/CenterPitchYawDist`, `/tracking/eye/CenterVec`, `/tracking/eye/CenterVecFull`, `/tracking/eye/LeftRightPitchYaw` and `/tracking/eye/LeftRightVec`. For a dual-eye message, WiVRn derives one gaze direction by averaging both eyes. Vector values use VRChat/Unity coordinates; pitch/yaw values use degrees. Only gaze direction is passed to OpenXR; distance and convergence data are not used. OSC has no authentication, so any device that can reach the server port can provide gaze data.
+
+Fresh OSC gaze data also drives WiVRn's stream foveation, even when the headset has no native eye tracker. It replaces the headset's foveation center while OSC data is arriving. The dashboard's **Print current eye gaze to server console** button logs the current head-relative yaw and pitch.
+
+### Example
+```json
+{
+	"osc-eye-gaze-port": 9000,
+	"osc-eye-gaze-address": "0.0.0.0",
+	"osc-eye-gaze-path": "/tracking/eye/CenterVec"
+}
+```
+
 ## `hostname`
 Default value: unset
 

@@ -61,7 +61,10 @@ public:
 		pkexec = escape_sandbox("pkexec",
 		                        "sh",
 		                        "-c",
-		                        "printf '[WiVRn]\\ntitle=WiVRn server\ndescription=WiVRn OpenXR streaming server\nports=" + std::to_string(wivrn::default_port) + "\n' > /" + conf.string() + " && ufw allow wivrn");
+		                        "printf '[WiVRn]\\ntitle=WiVRn server\ndescription=WiVRn OpenXR streaming server\nports=" +
+		                                std::to_string(wivrn::default_port) + "/tcp|" +
+		                                std::to_string(wivrn::default_port) + "/udp|" +
+		                                std::to_string(wivrn::default_osc_eye_gaze_port) + "/udp\n' > /" + conf.string() + " && ufw allow wivrn");
 		pkexec->setProcessChannelMode(QProcess::MergedChannels);
 		pkexec->start();
 
@@ -132,6 +135,11 @@ public:
 					port.endStructure();
 					ports.push_back(QVariant::fromValue(port));
 				}
+				QDBusArgument osc_port;
+				osc_port.beginStructure();
+				osc_port << QString::number(wivrn::default_osc_eye_gaze_port) << QString("udp");
+				osc_port.endStructure();
+				ports.push_back(QVariant::fromValue(osc_port));
 				map["ports"] = ports;
 			}
 			if (QDBusReply<void> res = conf.call("addService2", "wivrn", map);

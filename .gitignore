@@ -27,3 +27,7 @@ compile_commands.json
 flatpak/io.github.wivrn.wivrn.yml
 flatpak/xrizer-gen-src-*.json
 flatpak/monado-*.tar.gz
+
+
+.github
+.claude
