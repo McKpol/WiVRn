@@ -1,3 +1,10 @@
+# What is this fork does?
+This forks adds support for EyeTrackVR OSC support to use it for Dynamic Foveated Encoding. 
+> [!WARNING]
+> This is AI VIBECODED!
+> Use it for your own risk, I dont know much about OpenXR or WiVRn codebase.
+> Or just might straight up not work with your setup!
+
 <h1 align="center"> WiVRn </h1>
 
 <div align="center">
