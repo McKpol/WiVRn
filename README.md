@@ -11,6 +11,9 @@ This forks adds support for EyeTrackVR OSC support to use it for Dynamic Foveate
 Works with: https://github.com/ReinaS-64892/vrchat-dfr-linux/tree/main
 Dynamic foveated rendering for OpenXR
 
+> [!CAUTION]
+> I just want to say, be aware that im unknown person in this area. And you shouldn't fully trust running niche repositories. That it is open-source code, doesn't mean it doesn't have viruses! 
+
 <h1 align="center"> WiVRn </h1>
 
 <div align="center">
