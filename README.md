@@ -1,3 +1,12 @@
+# What this fork does?
+This forks adds support for Multimodal support for Quest. 
+> [!WARNING]
+> This is AI VIBECODED!
+> Use it for your own risk, I dont know much about OpenXR or WiVRn codebase.
+> Or just might straight up not work with your setup!
+
+> [!NOTE]
+> The server haven't changed! Just compile Client (apk) and connect with standard v26.11 (eg. from Flathub).
 <h1 align="center"> WiVRn </h1>
 
 <div align="center">
